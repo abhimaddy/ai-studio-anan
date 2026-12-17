@@ -1,0 +1,1659 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyAI - AI Powered Study Assistant</title>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00d4ff;
+            --primary-dark: #0099cc;
+            --secondary: #6366f1;
+            --background: #0f172a;
+            --surface: #1e293b;
+            --surface-light: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --accent-cyan: #06b6d4;
+            --accent-purple: #a855f7;
+            --success: #22c55e;
+            --danger: #ef4444;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--background) 0%, #1a1f3a 100%);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary) var(--surface);
+        }
+
+        body::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        body::-webkit-scrollbar-track {
+            background: var(--surface);
+        }
+
+        body::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+
+        .main-wrapper {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navigation */
+        .navbar-custom {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 212, 255, 0.1);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent-purple) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-link {
+            color: var(--text-secondary) !important;
+            margin: 0 0.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: var(--primary) !important;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .btn-nav {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent-cyan) 100%);
+            border: none;
+            color: var(--background) !important;
+            padding: 0.5rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-nav:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 212, 255, 0.3);
+        }
+
+        /* Hero Section */
+        .hero-section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--background) 0%, #1a1f3a 50%, var(--background) 100%);
+            padding: 2rem;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .hero-blob-1 {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            top: -200px;
+            right: -100px;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .hero-blob-2 {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            bottom: -150px;
+            left: -100px;
+            animation: float 10s ease-in-out infinite reverse;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(30px); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            max-width: 900px;
+        }
+
+        .hero-title {
+            font-size: clamp(2.5rem, 8vw, 4.5rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent-cyan) 50%, var(--accent-purple) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.8s ease 0.2s backwards;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeInUp 0.8s ease 0.4s backwards;
+        }
+
+        .btn-primary-hero {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent-cyan) 100%);
+            border: none;
+            color: var(--background);
+            padding: 1rem 2.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 24px rgba(0, 212, 255, 0.3);
+        }
+
+        .btn-primary-hero:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(0, 212, 255, 0.4);
+        }
+
+        .btn-secondary-hero {
+            background: rgba(99, 102, 241, 0.1);
+            border: 2px solid var(--secondary);
+            color: var(--primary);
+            padding: 0.95rem 2.4rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary-hero:hover {
+            background: rgba(99, 102, 241, 0.2);
+            transform: translateY(-4px);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Features Section */
+        .features-section {
+            padding: 4rem 2rem;
+            background: var(--background);
+            border-top: 1px solid rgba(0, 212, 255, 0.1);
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent-purple) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 3rem;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 212, 255, 0.1);
+            padding: 2rem;
+            border-radius: 16px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.1), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .feature-card:hover::before {
+            left: 100%;
+        }
+
+        .feature-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-8px);
+            box-shadow: 0 16px 32px rgba(0, 212, 255, 0.2);
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent-cyan) 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            color: var(--background);
+        }
+
+        .feature-card h3 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .feature-card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* Page Sections */
+        .page-section {
+            display: none;
+        }
+
+        .page-section.active {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        /* Dashboard */
+        .dashboard-container {
+            flex: 1;
+            padding: 2rem;
+            background: var(--background);
+            overflow-y: auto;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .dashboard-title {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent-purple) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .dashboard-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-upload {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent-cyan) 100%);
+            border: none;
+            color: var(--background);
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-upload:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .btn-secondary-dash {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid var(--secondary);
+            color: var(--primary);
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary-dash:hover {
+            background: rgba(99, 102, 241, 0.2);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 212, 255, 0.1);
+            padding: 1.5rem;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 212, 255, 0.15);
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent-cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-icon {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            opacity: 0.1;
+            width: 60px;
+            height: 60px;
+        }
+
+        .stat-card {
+            position: relative;
+        }
+
+        /* Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .card-section {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 212, 255, 0.1);
+            padding: 2rem;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .card-section:hover {
+            border-color: var(--primary);
+            box-shadow: 0 8px 20px rgba(0, 212, 255, 0.15);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        /* Upload Area */
+        .upload-area {
+            border: 2px dashed rgba(0, 212, 255, 0.3);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(0, 212, 255, 0.02);
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--primary);
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .upload-text {
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* AI Tools */
+        .ai-tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .ai-tool-btn {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            color: var(--text-primary);
+            padding: 1.5rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .ai-tool-btn:hover {
+            border-color: var(--primary);
+            background: rgba(0, 212, 255, 0.1);
+            transform: translateY(-4px);
+        }
+
+        .ai-tool-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        /* Document List */
+        .document-list {
+            list-style: none;
+        }
+
+        .document-item {
+            background: rgba(51, 65, 85, 0.5);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 3px solid var(--primary);
+            transition: all 0.3s ease;
+        }
+
+        .document-item:hover {
+            background: rgba(51, 65, 85, 0.8);
+        }
+
+        .document-info h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .document-info p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .document-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-icon {
+            background: rgba(0, 212, 255, 0.1);
+            border: none;
+            color: var(--primary);
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .btn-icon:hover {
+            background: rgba(0, 212, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.1);
+        }
+
+        .modal-header h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .btn-close-modal {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-close-modal:hover {
+            color: var(--primary);
+        }
+
+        /* Quiz */
+        .quiz-question {
+            margin-bottom: 1.5rem;
+        }
+
+        .quiz-question h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .quiz-options {
+            display: grid;
+            gap: 0.75rem;
+        }
+
+        .quiz-option {
+            background: rgba(51, 65, 85, 0.5);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            padding: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--primary);
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .quiz-option input {
+            cursor: pointer;
+        }
+
+        /* Flashcard */
+        .flashcard-container {
+            perspective: 1000px;
+            height: 300px;
+            cursor: pointer;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1) 0%, rgba(168, 85, 247, 0.1) 100%);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 12px;
+            padding: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            position: relative;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-front, .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backface-visibility: hidden;
+            padding: 2rem;
+            border-radius: 12px;
+        }
+
+        .flashcard-front {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.15) 0%, rgba(168, 85, 247, 0.15) 100%);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+        }
+
+        .flashcard-back {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.15) 0%, rgba(59, 130, 246, 0.15) 100%);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            word-wrap: break-word;
+        }
+
+        .flashcard-label {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .toast {
+            background: rgba(30, 41, 59, 0.95);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-left: 4px solid var(--primary);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            color: var(--text-primary);
+            backdrop-filter: blur(10px);
+            animation: slideInRight 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            min-width: 300px;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .toast.success {
+            border-left-color: var(--success);
+        }
+
+        .toast.error {
+            border-left-color: var(--danger);
+        }
+
+        /* Footer */
+        .footer {
+            background: rgba(15, 23, 42, 0.9);
+            border-top: 1px solid rgba(0, 212, 255, 0.1);
+            padding: 2rem;
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-buttons {
+                flex-direction: column;
+            }
+
+            .btn-primary-hero, .btn-secondary-hero {
+                width: 100%;
+            }
+
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .toast-container {
+                right: 1rem;
+                left: 1rem;
+                bottom: 1rem;
+            }
+
+            .toast {
+                min-width: unset;
+            }
+
+            .modal-content {
+                padding: 1.5rem;
+            }
+        }
+
+        /* Loading Animation */
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Search Bar */
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background: rgba(51, 65, 85, 0.5);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-bar:focus-within {
+            border-color: var(--primary);
+            background: rgba(51, 65, 85, 0.8);
+        }
+
+        .search-bar input {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            flex: 1;
+            outline: none;
+        }
+
+        .search-bar input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        /* Summary Box */
+        .summary-box {
+            background: rgba(51, 65, 85, 0.5);
+            border-left: 3px solid var(--primary);
+            padding: 1.5rem;
+            border-radius: 8px;
+            line-height: 1.8;
+            color: var(--text-secondary);
+        }
+
+        .summary-box strong {
+            color: var(--text-primary);
+        }
+
+        /* Progress Bar */
+        .progress-bar-custom {
+            height: 8px;
+            background: rgba(0, 212, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 0.5rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--accent-cyan) 100%);
+            transition: width 0.3s ease;
+        }
+    </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="https://cdn.tailwindcss.com/3.4.17" type="text/javascript"></script>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="main-wrapper"><!-- Navigation -->
+   <nav class="navbar-custom">
+    <div class="container-fluid">
+     <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+      <div class="navbar-brand" style="cursor: pointer;" onclick="goHome()"><i data-lucide="brain" style="display: inline-block; margin-right: 0.5rem; vertical-align: middle;"></i> StudyAI
+      </div>
+      <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;"><button class="nav-link" onclick="goHome()">Home</button> <button class="nav-link" onclick="scrollToFeatures()">Features</button> <button class="nav-link" onclick="goToDashboard()">Dashboard</button> <button class="btn-nav" onclick="logout()">Logout</button>
+      </div>
+     </div>
+    </div>
+   </nav><!-- Home Page -->
+   <section id="homePage" class="page-section active"><!-- Hero Section -->
+    <div class="hero-section">
+     <div class="hero-bg">
+      <div class="hero-blob-1"></div>
+      <div class="hero-blob-2"></div>
+     </div>
+     <div class="hero-content">
+      <h1 class="hero-title">AI Powered Study Assistant</h1>
+      <p class="hero-subtitle">Upload PDFs, generate summaries, quizzes, and flashcards using advanced AI technology.</p>
+      <div class="hero-buttons"><button class="btn-primary-hero" onclick="goToDashboard()">Get Started</button> <button class="btn-secondary-hero" onclick="scrollToFeatures()">Learn More</button>
+      </div>
+     </div>
+    </div><!-- Features Section -->
+    <div id="featuresSection" class="features-section">
+     <h2 class="section-title">Powerful AI Tools</h2>
+     <p class="section-subtitle">Everything you need to study smarter, not harder</p>
+     <div class="feature-grid">
+      <div class="feature-card">
+       <div class="feature-icon"><i data-lucide="zap" style="width: 32px; height: 32px;"></i>
+       </div>
+       <h3>AI Summarizer</h3>
+       <p>Get instant summaries of your study materials. AI breaks down complex topics into simple, digestible points.</p>
+      </div>
+      <div class="feature-card">
+       <div class="feature-icon"><i data-lucide="help-circle" style="width: 32px; height: 32px;"></i>
+       </div>
+       <h3>Quiz Generator</h3>
+       <p>Auto-generate multiple-choice quizzes from your PDFs. Test your knowledge and track progress instantly.</p>
+      </div>
+      <div class="feature-card">
+       <div class="feature-icon"><i data-lucide="cards" style="width: 32px; height: 32px;"></i>
+       </div>
+       <h3>Flashcards</h3>
+       <p>Create interactive flashcards automatically. Study on-the-go with spaced repetition learning.</p>
+      </div>
+      <div class="feature-card">
+       <div class="feature-icon"><i data-lucide="upload-cloud" style="width: 32px; height: 32px;"></i>
+       </div>
+       <h3>Easy PDF Upload</h3>
+       <p>Simply upload any PDF and start learning. Drag and drop, or select files from your device.</p>
+      </div>
+      <div class="feature-card">
+       <div class="feature-icon"><i data-lucide="bar-chart-3" style="width: 32px; height: 32px;"></i>
+       </div>
+       <h3>Study Analytics</h3>
+       <p>Track your learning progress with detailed analytics. See what you've covered and improve faster.</p>
+      </div>
+      <div class="feature-card">
+       <div class="feature-icon"><i data-lucide="moon" style="width: 32px; height: 32px;"></i>
+       </div>
+       <h3>Dark Mode</h3>
+       <p>Eye-friendly dark theme with modern, futuristic design. Study comfortably anytime, anywhere.</p>
+      </div>
+     </div>
+    </div><!-- CTA Section -->
+    <div style="padding: 4rem 2rem; background: linear-gradient(135deg, rgba(0, 212, 255, 0.1) 0%, rgba(168, 85, 247, 0.1) 100%); border-top: 1px solid rgba(0, 212, 255, 0.2); text-align: center;">
+     <h2 style="font-size: 2rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-primary);">Ready to Study Smarter?</h2>
+     <p style="color: var(--text-secondary); margin-bottom: 2rem; font-size: 1.1rem;">Join thousands of students already using StudyAI to boost their grades.</p><button class="btn-primary-hero" onclick="goToDashboard()">Start Learning Now</button>
+    </div>
+   </section><!-- Dashboard Page -->
+   <section id="dashboardPage" class="page-section">
+    <div class="dashboard-container"><!-- Header -->
+     <div class="dashboard-header">
+      <div>
+       <h1 class="dashboard-title">Welcome back!</h1>
+       <p style="color: var(--text-secondary); margin-top: 0.5rem;">Continue your learning journey</p>
+      </div>
+      <div class="dashboard-actions"><button class="btn-upload" onclick="triggerFileInput()"> <i data-lucide="upload-cloud" style="width: 20px; height: 20px;"></i> Upload PDF </button> <input type="file" id="fileInput" accept=".pdf" onchange="handleFileUpload(event)">
+      </div>
+     </div><!-- Stats -->
+     <div class="stats-grid">
+      <div class="stat-card">
+       <div class="stat-label">
+        PDFs Uploaded
+       </div>
+       <div class="stat-value" id="pdfCount">
+        0
+       </div><i data-lucide="file" class="stat-icon"></i>
+      </div>
+      <div class="stat-card">
+       <div class="stat-label">
+        Quizzes Generated
+       </div>
+       <div class="stat-value" id="quizCount">
+        0
+       </div><i data-lucide="help-circle" class="stat-icon"></i>
+      </div>
+      <div class="stat-card">
+       <div class="stat-label">
+        Flashcards Created
+       </div>
+       <div class="stat-value" id="flashcardCount">
+        0
+       </div><i data-lucide="cards" class="stat-icon"></i>
+      </div>
+      <div class="stat-card">
+       <div class="stat-label">
+        Study Hours
+       </div>
+       <div class="stat-value" id="studyHours">
+        12.5
+       </div><i data-lucide="clock" class="stat-icon"></i>
+      </div>
+     </div><!-- Content Grid -->
+     <div class="content-grid"><!-- Upload Section -->
+      <div class="card-section">
+       <div class="card-title">
+        📤 Upload Study Material
+       </div>
+       <div class="upload-area" onclick="triggerFileInput()" ondrop="handleDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+        <div class="upload-icon">
+         📄
+        </div>
+        <div class="upload-text">
+         <strong>Click to upload</strong> or drag and drop
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0;">PDF files (max 50MB)</p>
+       </div>
+       <div id="uploadedFiles" style="margin-top: 1.5rem;"></div>
+      </div><!-- AI Tools -->
+      <div class="card-section">
+       <div class="card-title">
+        🤖 Quick AI Tools
+       </div>
+       <div class="ai-tools-grid"><button class="ai-tool-btn" onclick="openModal('summaryModal')">
+         <div class="ai-tool-icon">
+          ✨
+         </div>
+         <div>
+          Summarizer
+         </div></button> <button class="ai-tool-btn" onclick="openModal('quizModal')">
+         <div class="ai-tool-icon">
+          ❓
+         </div>
+         <div>
+          Quiz
+         </div></button> <button class="ai-tool-btn" onclick="openModal('flashcardModal')">
+         <div class="ai-tool-icon">
+          🎴
+         </div>
+         <div>
+          Flashcards
+         </div></button> <button class="ai-tool-btn" onclick="openModal('analyticsModal')">
+         <div class="ai-tool-icon">
+          📊
+         </div>
+         <div>
+          Analytics
+         </div></button>
+       </div>
+      </div><!-- Recent Documents -->
+      <div class="card-section">
+       <div class="card-title">
+        📚 Recent Documents
+       </div>
+       <div style="margin-bottom: 1rem;">
+        <div class="search-bar"><i data-lucide="search" style="width: 18px; height: 18px; color: var(--text-secondary); margin-right: 0.5rem;"></i> <input type="text" placeholder="Search documents..." id="searchInput" onkeyup="filterDocuments()">
+        </div>
+       </div>
+       <ul class="document-list" id="documentList">
+        <li class="document-item">
+         <div class="document-info">
+          <h4>Advanced Mathematics</h4>
+          <p>Uploaded 2 hours ago</p>
+         </div>
+         <div class="document-actions"><button class="btn-icon" onclick="showToast('Summary generated!', 'success')" title="Generate Summary"> <i data-lucide="zap" style="width: 16px; height: 16px;"></i> </button> <button class="btn-icon" onclick="showToast('Quiz created!', 'success')" title="Create Quiz"> <i data-lucide="help-circle" style="width: 16px; height: 16px;"></i> </button> <button class="btn-icon" onclick="downloadSummary()" title="Download"> <i data-lucide="download" style="width: 16px; height: 16px;"></i> </button> <button class="btn-icon" onclick="deleteDocument(this)" title="Delete"> <i data-lucide="trash-2" style="width: 16px; height: 16px;"></i> </button>
+         </div></li>
+        <li class="document-item">
+         <div class="document-info">
+          <h4>Biology - Chapter 5</h4>
+          <p>Uploaded 1 day ago</p>
+         </div>
+         <div class="document-actions"><button class="btn-icon" onclick="showToast('Summary generated!', 'success')" title="Generate Summary"> <i data-lucide="zap" style="width: 16px; height: 16px;"></i> </button> <button class="btn-icon" onclick="showToast('Quiz created!', 'success')" title="Create Quiz"> <i data-lucide="help-circle" style="width: 16px; height: 16px;"></i> </button> <button class="btn-icon" onclick="downloadSummary()" title="Download"> <i data-lucide="download" style="width: 16px; height: 16px;"></i> </button> <button class="btn-icon" onclick="deleteDocument(this)" title="Delete"> <i data-lucide="trash-2" style="width: 16px; height: 16px;"></i> </button>
+         </div></li>
+        <li class="document-item">
+         <div class="document-info">
+          <h4>History - World War 2</h4>
+          <p>Uploaded 3 days ago</p>
+         </div>
+         <div class="document-actions"><button class="btn-icon" onclick="showToast('Summary generated!', 'success')" title="Generate Summary"> <i data-lucide="zap" style="width: 16px; height: 16px;"></i> </button> <button class="btn-icon" onclick="showToast('Quiz created!', 'success')" title="Create Quiz"> <i data-lucide="help-circle" style="width: 16px; height: 16px;"></i> </button> <button class="btn-icon" onclick="downloadSummary()" title="Download"> <i data-lucide="download" style="width: 16px; height: 16px;"></i> </button> <button class="btn-icon" onclick="deleteDocument(this)" title="Delete"> <i data-lucide="trash-2" style="width: 16px; height: 16px;"></i> </button>
+         </div></li>
+       </ul>
+      </div><!-- Study Progress -->
+      <div class="card-section">
+       <div class="card-title">
+        📈 Study Progress
+       </div>
+       <div style="margin-bottom: 1.5rem;">
+        <div style="margin-bottom: 1rem;">
+         <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;"><span>Mathematics</span> <span style="color: var(--primary);">75%</span>
+         </div>
+         <div class="progress-bar-custom">
+          <div class="progress-fill" style="width: 75%;"></div>
+         </div>
+        </div>
+        <div style="margin-bottom: 1rem;">
+         <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;"><span>Science</span> <span style="color: var(--primary);">60%</span>
+         </div>
+         <div class="progress-bar-custom">
+          <div class="progress-fill" style="width: 60%;"></div>
+         </div>
+        </div>
+        <div>
+         <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;"><span>History</span> <span style="color: var(--primary);">85%</span>
+         </div>
+         <div class="progress-bar-custom">
+          <div class="progress-fill" style="width: 85%;"></div>
+         </div>
+        </div>
+       </div>
+      </div><!-- Activity Feed -->
+      <div class="card-section">
+       <div class="card-title">
+        🔔 Recent Activity
+       </div>
+       <div style="display: flex; flex-direction: column; gap: 1rem;">
+        <div style="display: flex; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(0, 212, 255, 0.1);">
+         <div style="width: 40px; height: 40px; background: rgba(0, 212, 255, 0.1); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><i data-lucide="check-circle" style="width: 20px; height: 20px; color: var(--success);"></i>
+         </div>
+         <div>
+          <p style="font-weight: 600; color: var(--text-primary); margin: 0;">Quiz Completed</p>
+          <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0.25rem 0 0 0;">Scored 92% on Mathematics Quiz</p>
+         </div>
+        </div>
+        <div style="display: flex; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(0, 212, 255, 0.1);">
+         <div style="width: 40px; height: 40px; background: rgba(0, 212, 255, 0.1); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><i data-lucide="zap" style="width: 20px; height: 20px; color: var(--primary);"></i>
+         </div>
+         <div>
+          <p style="font-weight: 600; color: var(--text-primary); margin: 0;">Summary Generated</p>
+          <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0.25rem 0 0 0;">AI Summary for Biology Chapter 5</p>
+         </div>
+        </div>
+        <div style="display: flex; gap: 1rem;">
+         <div style="width: 40px; height: 40px; background: rgba(0, 212, 255, 0.1); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><i data-lucide="file" style="width: 20px; height: 20px; color: var(--accent-cyan);"></i>
+         </div>
+         <div>
+          <p style="font-weight: 600; color: var(--text-primary); margin: 0;">PDF Uploaded</p>
+          <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0.25rem 0 0 0;">Advanced Mathematics PDF added</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section>
+  </div><!-- Modals --> <!-- Summary Modal -->
+  <div id="summaryModal" class="modal-overlay" onclick="closeModal(event, 'summaryModal')">
+   <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-header">
+     <h2>✨ AI Summary Generator</h2><button class="btn-close-modal" onclick="closeModal(null, 'summaryModal')">×</button>
+    </div>
+    <div style="margin-bottom: 1.5rem;"><label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Select Document</label> <select style="width: 100%; padding: 0.75rem; background: rgba(51, 65, 85, 0.5); border: 1px solid rgba(0, 212, 255, 0.2); border-radius: 8px; color: var(--text-primary); font-size: 1rem;"> <option style="background: var(--surface);">Advanced Mathematics</option> <option style="background: var(--surface);">Biology - Chapter 5</option> <option style="background: var(--surface);">History - World War 2</option> </select>
+    </div><button class="btn-primary-hero" style="width: 100%; margin-bottom: 1rem;" onclick="generateSummary()"> <span id="summaryBtnText">Generate Summary</span> </button>
+    <div id="summaryResult"></div>
+   </div>
+  </div><!-- Quiz Modal -->
+  <div id="quizModal" class="modal-overlay" onclick="closeModal(event, 'quizModal')">
+   <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-header">
+     <h2>❓ Quiz Generator</h2><button class="btn-close-modal" onclick="closeModal(null, 'quizModal')">×</button>
+    </div>
+    <div style="margin-bottom: 1.5rem;"><label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Select Document</label> <select style="width: 100%; padding: 0.75rem; background: rgba(51, 65, 85, 0.5); border: 1px solid rgba(0, 212, 255, 0.2); border-radius: 8px; color: var(--text-primary); font-size: 1rem;"> <option style="background: var(--surface);">Advanced Mathematics</option> <option style="background: var(--surface);">Biology - Chapter 5</option> <option style="background: var(--surface);">History - World War 2</option> </select>
+    </div><button class="btn-primary-hero" style="width: 100%; margin-bottom: 1rem;" onclick="generateQuiz()"> <span id="quizBtnText">Generate Quiz</span> </button>
+    <div id="quizResult"></div>
+   </div>
+  </div><!-- Flashcard Modal -->
+  <div id="flashcardModal" class="modal-overlay" onclick="closeModal(event, 'flashcardModal')">
+   <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-header">
+     <h2>🎴 Flashcard Generator</h2><button class="btn-close-modal" onclick="closeModal(null, 'flashcardModal')">×</button>
+    </div>
+    <div style="margin-bottom: 1.5rem;"><label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Select Document</label> <select style="width: 100%; padding: 0.75rem; background: rgba(51, 65, 85, 0.5); border: 1px solid rgba(0, 212, 255, 0.2); border-radius: 8px; color: var(--text-primary); font-size: 1rem;"> <option style="background: var(--surface);">Advanced Mathematics</option> <option style="background: var(--surface);">Biology - Chapter 5</option> <option style="background: var(--surface);">History - World War 2</option> </select>
+    </div><button class="btn-primary-hero" style="width: 100%; margin-bottom: 1rem;" onclick="generateFlashcards()"> <span id="flashcardBtnText">Generate Flashcards</span> </button>
+    <div id="flashcardResult"></div>
+   </div>
+  </div><!-- Analytics Modal -->
+  <div id="analyticsModal" class="modal-overlay" onclick="closeModal(event, 'analyticsModal')">
+   <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-header">
+     <h2>📊 Study Analytics</h2><button class="btn-close-modal" onclick="closeModal(null, 'analyticsModal')">×</button>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 1.5rem;">
+     <div style="background: rgba(51, 65, 85, 0.5); padding: 1rem; border-radius: 8px; border-left: 3px solid var(--primary);">
+      <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0;">Total Study Time</p>
+      <p style="font-size: 1.8rem; font-weight: 700; color: var(--primary); margin: 0.5rem 0 0 0;">48h 30m</p>
+     </div>
+     <div style="background: rgba(51, 65, 85, 0.5); padding: 1rem; border-radius: 8px; border-left: 3px solid var(--success);">
+      <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0;">Avg Quiz Score</p>
+      <p style="font-size: 1.8rem; font-weight: 700; color: var(--success); margin: 0.5rem 0 0 0;">87%</p>
+     </div>
+     <div style="background: rgba(51, 65, 85, 0.5); padding: 1rem; border-radius: 8px; border-left: 3px solid var(--accent-cyan);">
+      <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0;">Documents</p>
+      <p style="font-size: 1.8rem; font-weight: 700; color: var(--accent-cyan); margin: 0.5rem 0 0 0;">12</p>
+     </div>
+     <div style="background: rgba(51, 65, 85, 0.5); padding: 1rem; border-radius: 8px; border-left: 3px solid var(--accent-purple);">
+      <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0;">Streak Days</p>
+      <p style="font-size: 1.8rem; font-weight: 700; color: var(--accent-purple); margin: 0.5rem 0 0 0;">7 days</p>
+     </div>
+    </div>
+    <div style="border-top: 1px solid rgba(0, 212, 255, 0.1); padding-top: 1.5rem;">
+     <h3 style="font-weight: 600; margin-bottom: 1rem;">Subject Performance</h3>
+     <div style="display: flex; flex-direction: column; gap: 1rem;">
+      <div>
+       <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;"><span>Mathematics</span> <span style="color: var(--primary);">92%</span>
+       </div>
+       <div class="progress-bar-custom">
+        <div class="progress-fill" style="width: 92%;"></div>
+       </div>
+      </div>
+      <div>
+       <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;"><span>Science</span> <span style="color: var(--primary);">78%</span>
+       </div>
+       <div class="progress-bar-custom">
+        <div class="progress-fill" style="width: 78%;"></div>
+       </div>
+      </div>
+      <div>
+       <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;"><span>History</span> <span style="color: var(--primary);">85%</span>
+       </div>
+       <div class="progress-bar-custom">
+        <div class="progress-fill" style="width: 85%;"></div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div><!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div><!-- SDK -->
+  <script src="/_sdk/element_sdk.js"></script><!-- Bootstrap -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script><!-- App Script -->
+  <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Local Data Storage
+        let uploadedDocuments = [
+            { id: 1, name: 'Advanced Mathematics', date: '2 hours ago' },
+            { id: 2, name: 'Biology - Chapter 5', date: '1 day ago' },
+            { id: 3, name: 'History - World War 2', date: '3 days ago' }
+        ];
+
+        let stats = {
+            pdfs: 3,
+            quizzes: 5,
+            flashcards: 12
+        };
+
+        // Page Navigation
+        function goHome() {
+            document.getElementById('homePage').classList.add('active');
+            document.getElementById('dashboardPage').classList.remove('active');
+        }
+
+        function goToDashboard() {
+            document.getElementById('homePage').classList.remove('active');
+            document.getElementById('dashboardPage').classList.add('active');
+            updateStats();
+        }
+
+        function scrollToFeatures() {
+            document.getElementById('featuresSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function logout() {
+            showToast('Logged out successfully', 'success');
+            setTimeout(() => goHome(), 500);
+        }
+
+        // File Upload
+        function triggerFileInput() {
+            document.getElementById('fileInput').click();
+        }
+
+        function handleFileUpload(event) {
+            const files = event.target.files;
+            if (files.length > 0) {
+                const fileName = files[0].name;
+                uploadedDocuments.unshift({
+                    id: uploadedDocuments.length + 1,
+                    name: fileName.replace('.pdf', ''),
+                    date: 'just now'
+                });
+                stats.pdfs++;
+                updateStats();
+                renderDocuments();
+                showToast(`${fileName} uploaded successfully!`, 'success');
+                event.target.value = '';
+            }
+        }
+
+        function handleDrop(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            const uploadArea = event.currentTarget;
+            uploadArea.classList.remove('dragover');
+            
+            const files = event.dataTransfer.files;
+            if (files.length > 0) {
+                const fileName = files[0].name;
+                if (fileName.endsWith('.pdf')) {
+                    uploadedDocuments.unshift({
+                        id: uploadedDocuments.length + 1,
+                        name: fileName.replace('.pdf', ''),
+                        date: 'just now'
+                    });
+                    stats.pdfs++;
+                    updateStats();
+                    renderDocuments();
+                    showToast(`${fileName} uploaded successfully!`, 'success');
+                } else {
+                    showToast('Please upload a PDF file', 'error');
+                }
+            }
+        }
+
+        function handleDragOver(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            event.currentTarget.classList.add('dragover');
+        }
+
+        function handleDragLeave(event) {
+            event.preventDefault();
+            event.currentTarget.classList.remove('dragover');
+        }
+
+        // Document Management
+        function deleteDocument(btn) {
+            const item = btn.closest('.document-item');
+            item.style.animation = 'slideInRight 0.3s ease reverse';
+            setTimeout(() => {
+                item.remove();
+                stats.pdfs--;
+                updateStats();
+                showToast('Document deleted', 'success');
+            }, 300);
+        }
+
+        function downloadSummary() {
+            showToast('Summary downloaded!', 'success');
+        }
+
+        function filterDocuments() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const items = document.querySelectorAll('.document-item');
+            items.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                item.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+        }
+
+        function renderDocuments() {
+            const list = document.getElementById('documentList');
+            list.innerHTML = uploadedDocuments.map(doc => `
+                <li class="document-item">
+                    <div class="document-info">
+                        <h4>${doc.name}</h4>
+                        <p>Uploaded ${doc.date}</p>
+                    </div>
+                    <div class="document-actions">
+                        <button class="btn-icon" onclick="showToast('Summary generated!', 'success')" title="Generate Summary">
+                            <i data-lucide="zap" style="width: 16px; height: 16px;"></i>
+                        </button>
+                        <button class="btn-icon" onclick="showToast('Quiz created!', 'success')" title="Create Quiz">
+                            <i data-lucide="help-circle" style="width: 16px; height: 16px;"></i>
+                        </button>
+                        <button class="btn-icon" onclick="downloadSummary()" title="Download">
+                            <i data-lucide="download" style="width: 16px; height: 16px;"></i>
+                        </button>
+                        <button class="btn-icon" onclick="deleteDocument(this)" title="Delete">
+                            <i data-lucide="trash-2" style="width: 16px; height: 16px;"></i>
+                        </button>
+                    </div>
+                </li>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // Stats Update
+        function updateStats() {
+            document.getElementById('pdfCount').textContent = stats.pdfs;
+            document.getElementById('quizCount').textContent = stats.quizzes;
+            document.getElementById('flashcardCount').textContent = stats.flashcards;
+        }
+
+        // AI Functions
+        function generateSummary() {
+            const btn = document.getElementById('summaryBtnText');
+            const result = document.getElementById('summaryResult');
+            
+            btn.innerHTML = '<span class="spinner"></span> Generating...';
+            
+            setTimeout(() => {
+                result.innerHTML = `
+                    <div class="summary-box">
+                        <strong>Summary:</strong><br><br>
+                        📌 <strong>Key Points:</strong><br>
+                        • Fundamental concepts and definitions<br>
+                        • Core mathematical principles and theorems<br>
+                        • Problem-solving techniques and applications<br>
+                        • Important formulas and their derivations<br>
+                        • Real-world examples and case studies<br><br>
+                        💡 <strong>Takeaways:</strong><br>
+                        Understanding these basics will help you solve complex problems effectively.
+                    </div>
+                    <button class="btn-primary-hero" style="width: 100%; margin-top: 1rem;" onclick="downloadSummary()">
+                        <i data-lucide="download" style="display: inline; margin-right: 0.5rem;"></i>
+                        Download Summary
+                    </button>
+                `;
+                btn.textContent = 'Generate Summary';
+                lucide.createIcons();
+                stats.quizzes++;
+                updateStats();
+                showToast('Summary generated successfully!', 'success');
+            }, 1500);
+        }
+
+        function generateQuiz() {
+            const btn = document.getElementById('quizBtnText');
+            const result = document.getElementById('quizResult');
+            
+            btn.innerHTML = '<span class="spinner"></span> Generating...';
+            
+            setTimeout(() => {
+                result.innerHTML = `
+                    <div class="quiz-question">
+                        <h3>Q1: What is the fundamental theorem of algebra?</h3>
+                        <div class="quiz-options">
+                            <label class="quiz-option">
+                                <input type="radio" name="q1"> Every polynomial has at least one complex root
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q1"> All algebraic operations are commutative
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q1"> Mathematical problems always have solutions
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q1"> Algebra is the study of relationships
+                            </label>
+                        </div>
+                    </div>
+                    <div class="quiz-question">
+                        <h3>Q2: Which is the correct order of operations?</h3>
+                        <div class="quiz-options">
+                            <label class="quiz-option">
+                                <input type="radio" name="q2"> PEMDAS (Parentheses, Exponents, Multiply, Divide, Add, Subtract)
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q2"> BEDMAS
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q2"> Left to right calculation
+                            </label>
+                            <label class="quiz-option">
+                                <input type="radio" name="q2"> Subtract then multiply
+                            </label>
+                        </div>
+                    </div>
+                    <button class="btn-primary-hero" style="width: 100%; margin-top: 1rem;" onclick="submitQuiz()">Submit Quiz</button>
+                `;
+                btn.textContent = 'Generate Quiz';
+                lucide.createIcons();
+                stats.quizzes++;
+                updateStats();
+                showToast('Quiz generated successfully!', 'success');
+            }, 1500);
+        }
+
+        function submitQuiz() {
+            showToast('Quiz submitted! Score: 100%', 'success');
+            closeModal(null, 'quizModal');
+        }
+
+        function generateFlashcards() {
+            const btn = document.getElementById('flashcardBtnText');
+            const result = document.getElementById('flashcardResult');
+            
+            btn.innerHTML = '<span class="spinner"></span> Generating...';
+            
+            setTimeout(() => {
+                result.innerHTML = `
+                    <div style="margin-bottom: 1.5rem;">
+                        <p style="text-align: center; color: var(--text-secondary); margin-bottom: 1rem;">Click cards to flip</p>
+                        <div class="flashcard-container" onclick="toggleFlip(this)">
+                            <div class="flashcard">
+                                <span class="flashcard-label">Question</span>
+                                <div class="flashcard-front">
+                                    <div class="flashcard-text">What is Photosynthesis?</div>
+                                </div>
+                                <div class="flashcard-back">
+                                    <div class="flashcard-text">The process by which plants convert light energy into chemical energy stored in glucose</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 1.5rem;">
+                        <div class="flashcard-container" onclick="toggleFlip(this)">
+                            <div class="flashcard">
+                                <span class="flashcard-label">Question</span>
+                                <div class="flashcard-front">
+                                    <div class="flashcard-text">What are Mitochondria?</div>
+                                </div>
+                                <div class="flashcard-back">
+                                    <div class="flashcard-text">The powerhouse of the cell, responsible for producing ATP through cellular respiration</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 1.5rem;">
+                        <div class="flashcard-container" onclick="toggleFlip(this)">
+                            <div class="flashcard">
+                                <span class="flashcard-label">Question</span>
+                                <div class="flashcard-front">
+                                    <div class="flashcard-text">What is DNA Structure?</div>
+                                </div>
+                                <div class="flashcard-back">
+                                    <div class="flashcard-text">A double helix structure made of nucleotides containing genetic information</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                btn.textContent = 'Generate Flashcards';
+                lucide.createIcons();
+                stats.flashcards += 3;
+                updateStats();
+                showToast('Flashcards generated successfully!', 'success');
+            }, 1500);
+        }
+
+        function toggleFlip(element) {
+            element.querySelector('.flashcard').classList.toggle('flipped');
+        }
+
+        // Modal Management
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(event, modalId) {
+            if (event && event.target.id !== modalId) return;
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Toast Notifications
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            let icon = '📢';
+            if (type === 'success') icon = '✅';
+            if (type === 'error') icon = '❌';
+            
+            toast.innerHTML = `
+                <span>${icon}</span>
+                <span>${message}</span>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideInRight 0.3s ease reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Initialize
+        window.addEventListener('load', () => {
+            lucide.createIcons();
+            updateStats();
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9ffa9f6689b80de6',t:'MTc3OTQ0MDM0NA=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
